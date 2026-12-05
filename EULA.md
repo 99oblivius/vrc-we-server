@@ -200,8 +200,8 @@ It writes a log, kept up to 30 MB and then overwritten, holding times, connectio
 
 oblivius (Livi)
 
-- Discord: https://discord.gg/B9DRpBMd6U, for feedback and questions. For anything sensitive, message Livi directly rather than in a channel.
-- Email: projects@oblivius.dev
+- Discord: [Join the server](https://discord.gg/B9DRpBMd6U), for feedback and questions. For anything sensitive, message Livi directly rather than in a channel.
+- Email: [projects@oblivius.dev](mailto:projects@oblivius.dev)
 - Security: report a vulnerability privately, by email, by direct message, or through the repository's private vulnerability reporting. Do not post it publicly before it is fixed.
 
 ---
