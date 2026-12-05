@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::net::IpAddr;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use axum::http::HeaderMap;
@@ -7,8 +8,9 @@ use ipnet::IpNet;
 use parking_lot::Mutex;
 use thiserror::Error;
 
-/// Idle per-IP entries are pruned once the table grows past `max_entries`.
-const IDLE_TTL: Duration = Duration::from_secs(300);
+/// How often `sweep_forever` drops the addresses that no longer limit
+/// anything: the longest an address outlives its use.
+pub const SWEEP_EVERY: Duration = Duration::from_secs(10);
 
 fn env_u64(key: &str, default: u64) -> u64 {
     std::env::var(key)
@@ -104,7 +106,6 @@ struct IpState {
     last_throttle_allow: Instant,
     tokens: f64,
     last_refill: Instant,
-    last_seen: Instant,
 }
 
 impl IpState {
@@ -116,8 +117,18 @@ impl IpState {
             last_throttle_allow: now - Duration::from_secs(3600),
             tokens: burst,
             last_refill: now,
-            last_seen: now,
         }
+    }
+
+    /// Whether this entry limits nothing a fresh one wouldn't: no throttle
+    /// running, no connection counted in a window still open, and its bucket
+    /// refilled.
+    fn spent(&self, now: Instant, cfg: &RateLimitConfig) -> bool {
+        let refilled = self.tokens
+            + now.duration_since(self.last_refill).as_secs_f64() * cfg.max_bytes_per_sec as f64;
+        self.throttled_until.is_none_or(|t| t <= now)
+            && (self.window_count == 0 || now.duration_since(self.window_start) >= cfg.conn_window)
+            && refilled >= cfg.max_burst_bytes as f64
     }
 }
 
@@ -194,17 +205,23 @@ impl RateLimiter {
         self.check_connection_at(ip, Instant::now())
     }
 
+    /// Drops every address that no longer limits anything, so an address is
+    /// held only while it does.
+    pub fn sweep(&self) {
+        self.sweep_at(Instant::now());
+    }
+
+    fn sweep_at(&self, now: Instant) {
+        self.state.lock().retain(|_, s| !s.spent(now, &self.cfg));
+    }
+
     fn check_connection_at(&self, ip: IpAddr, now: Instant) -> ConnDecision {
         let mut state = self.state.lock();
         if state.len() > self.cfg.max_entries {
-            state.retain(|_, s| {
-                now.duration_since(s.last_seen) < IDLE_TTL
-                    || s.throttled_until.is_some_and(|t| t > now)
-            });
+            state.retain(|_, s| !s.spent(now, &self.cfg));
         }
         let burst = self.cfg.max_burst_bytes as f64;
         let entry = state.entry(ip).or_insert_with(|| IpState::new(now, burst));
-        entry.last_seen = now;
 
         if let Some(until) = entry.throttled_until {
             if now < until {
@@ -247,7 +264,6 @@ impl RateLimiter {
         let mut state = self.state.lock();
         let burst = self.cfg.max_burst_bytes as f64;
         let entry = state.entry(ip).or_insert_with(|| IpState::new(now, burst));
-        entry.last_seen = now;
         let elapsed = now.duration_since(entry.last_refill).as_secs_f64();
         entry.last_refill = now;
         entry.tokens = (entry.tokens + elapsed * self.cfg.max_bytes_per_sec as f64).min(burst);
@@ -257,6 +273,15 @@ impl RateLimiter {
         } else {
             false
         }
+    }
+}
+
+/// Runs `sweep` every `SWEEP_EVERY` for the relay's life.
+pub async fn sweep_forever(limiter: Arc<RateLimiter>) {
+    let mut every = tokio::time::interval(SWEEP_EVERY);
+    loop {
+        every.tick().await;
+        limiter.sweep();
     }
 }
 
@@ -403,6 +428,32 @@ mod tests {
         // 1s after the last allowed, one gets through.
         let t_next = t_pen + Duration::from_millis(1100);
         assert_eq!(rl.check_connection_at(ip(), t_next), ConnDecision::Allow);
+    }
+
+    #[test]
+    fn an_address_is_held_only_while_it_limits_something() {
+        let rl = RateLimiter::new(cfg());
+        let t0 = Instant::now();
+        let quiet = addr("5.5.5.5");
+        assert_eq!(rl.check_connection_at(ip(), t0), ConnDecision::Allow);
+        assert!(rl.consume_at(quiet, 1500, t0));
+        let held = |at| {
+            rl.sweep_at(at);
+            let state = rl.state.lock();
+            (state.contains_key(&ip()), state.contains_key(&quiet))
+        };
+        // The window runs 5 s; 1500 of 2000 bytes refill in 1.5 s.
+        assert_eq!(held(t0 + Duration::from_secs(1)), (true, true));
+        assert_eq!(held(t0 + Duration::from_secs(2)), (true, false));
+        assert_eq!(held(t0 + Duration::from_secs(5)), (false, false));
+
+        // A throttled address is held until its throttle ends.
+        let t1 = t0 + Duration::from_secs(10);
+        for _ in 0..=100 {
+            rl.check_connection_at(ip(), t1);
+        }
+        assert_eq!(held(t1 + Duration::from_secs(59)), (true, false));
+        assert_eq!(held(t1 + Duration::from_secs(60)), (false, false));
     }
 
     #[test]

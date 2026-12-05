@@ -111,6 +111,7 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
         .ok();
 
     let state = AppState::new(RoutingTable::new(), SERVER_ID, RateLimiter::from_env()?);
+    tokio::spawn(server::ratelimit::sweep_forever(state.rate.clone()));
     let settings = AcmeSettings::from_env()?;
     let cert = settings.as_ref().map(|_| Arc::new(CertHealth::default()));
     let app = build_router(match &cert {

@@ -96,9 +96,14 @@ pub const MAX_PAYLOAD_BYTES: usize = 65_535;
 /// The EULA version this release requires. The client records the version
 /// its user accepted; the relay starts only when `VRC_WE_ACCEPT_EULA` names
 /// this one.
-pub const EULA_VERSION: &str = "2026-11";
+pub const EULA_VERSION: &str = "2026-12";
 /// The text of EULA version `EULA_VERSION`, shown by the client.
 pub const EULA: &str = include_str!("../../../EULA.md");
+/// The official Discord server: feedback, questions, and a direct line to
+/// the author. The EULA names it, and may change it without a new version.
+pub const DISCORD_URL: &str = "https://discord.gg/B9DRpBMd6U";
+/// The author's email address, named beside `DISCORD_URL`.
+pub const CONTACT_EMAIL: &str = "projects@oblivius.dev";
 
 pub mod transport {
     pub const KEEPALIVE_INTERVAL_SECS: u64 = 30;
@@ -198,5 +203,11 @@ mod tests {
             EULA.contains(&format!("`VRC_WE_ACCEPT_EULA={EULA_VERSION}`")),
             "the acceptance example names the version it accepts"
         );
+    }
+
+    #[test]
+    fn the_eula_names_the_current_contacts() {
+        assert!(EULA.contains(DISCORD_URL));
+        assert!(EULA.contains(CONTACT_EMAIL));
     }
 }

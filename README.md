@@ -9,9 +9,10 @@ This repository is the relay's complete source and the source of the `99oblivius
 A relay is a routing-only fabric. Clients register opaque 16-byte routing tags on one WebSocket each; the relay forwards each payload to the other holders of its tag.
 
 - **It cannot read or forge traffic.** Every payload is a Noise message encrypted between the two clients. The relay never holds a key.
-- **It stores nothing.** Routing state lives in memory and ends with the connection. The relay writes no client IP address to its logs, at any level.
+- **It keeps no traffic.** Frames are forwarded, never stored. Routing state lives in memory and ends with the connection. A client address stays in the rate limiter only while it still limits something, and a sweep every 10 s drops the rest.
+- **Its log names no one.** It holds times, connection numbers and events, and at `debug` and below the client versions and tags too; never a client IP address, at any level. The compose file keeps 30 MB of it.
 - **It does see metadata:**
-  - the source address of every connection, and which tags each connection registers;
+  - the source address of every connection, which tags each connection registers, and the client version it reports;
   - each client registers every contact's long-lived tag on one connection, so an operator could intersect tag sets across connections and infer who is paired with whom;
   - how much traffic flows, and when.
 - **Its operator can deny service:** drop or delay frames, close connections, or withdraw a pairing request still waiting for an answer.
@@ -38,7 +39,7 @@ services:
     ports:
       - "443:8443"
     environment:
-      VRC_WE_ACCEPT_EULA: "2026-11"            # the EULA version you accept
+      VRC_WE_ACCEPT_EULA: "2026-12"            # the EULA version you accept
       VRC_WE_TLS_DOMAINS: "relay.example.com"  # a DNS name pointing at this host
       VRC_WE_TLS_EMAIL: "you@example.com"      # the Let's Encrypt account contact
     volumes:
@@ -68,7 +69,7 @@ The repository's [`compose.yml`](compose.yml) is the same file with every settin
 ```bash
 docker run -d --name vrc-we-server --restart unless-stopped \
   -p 443:8443 \
-  -e VRC_WE_ACCEPT_EULA=2026-11 \
+  -e VRC_WE_ACCEPT_EULA=2026-12 \
   -e VRC_WE_TLS_DOMAINS=relay.example.com \
   -e VRC_WE_TLS_EMAIL=you@example.com \
   -v vrc-we-acme:/var/lib/vrc-we/acme \
@@ -121,7 +122,7 @@ Nginx Proxy Manager trusts `X-Real-IP` from CDN and private ranges by default; a
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VRC_WE_ACCEPT_EULA` | unset (required) | The [EULA](EULA.md) version you accept, e.g. `2026-11`. The relay refuses to start unless it names the version the release requires. |
+| `VRC_WE_ACCEPT_EULA` | unset (required) | The [EULA](EULA.md) version you accept, e.g. `2026-12`. The relay refuses to start unless it names the version the release requires. |
 | `VRC_WE_BIND` | `0.0.0.0:8443` (image) / `127.0.0.1:8443` (plain, outside the image) / `0.0.0.0:443` (TLS, outside the image) | Listen address. |
 | `VRC_WE_TLS_DOMAINS` | unset | Comma-separated domains to obtain certificates for. Set, it enables in-process TLS. |
 | `VRC_WE_TLS_EMAIL` | unset (required with TLS) | Let's Encrypt account contact. |
@@ -161,7 +162,7 @@ Both sides report the same values where a person or a monitor can read them:
 ```bash
 curl -s https://relay.example.com/health
 # {"status":"pass","serviceId":"vrc-we-server","version":"2026.1",
-#  "wire":2,"minClient":2,"minRelay":2,"eula":"2026-11"}
+#  "wire":2,"minClient":2,"minRelay":2,"eula":"2026-12"}
 curl -s https://relay.example.com/.well-known/vrc-we   # the same build, without health
 ```
 
@@ -173,7 +174,7 @@ Raising `WIRE_VERSION` is the one change that needs a release note of its own. R
 
 ```bash
 cargo test --workspace
-VRC_WE_ACCEPT_EULA=2026-11 cargo run -p server   # plain HTTP on 127.0.0.1:8443
+VRC_WE_ACCEPT_EULA=2026-12 cargo run -p server   # plain HTTP on 127.0.0.1:8443
 docker build -t vrc-we-server:local .            # needs BuildKit (docker buildx)
 ```
 
@@ -181,11 +182,13 @@ Rust 1.95 or newer. To run a local image, set `image: vrc-we-server:local` in `c
 
 ## License
 
-The relay is source-available under the [PolyForm Shield License 1.0.0](LICENSE), with an Additional Permission. In short, and the license's text is authoritative:
+The relay is source-available under the [PolyForm Shield License 1.0.0](LICENSE), with an Additional Permission. In short:
 
-- you may use, change and run it for any purpose that does not compete with vrc-WiredExpressions;
-- you may run relays for other people, and gate access by any criteria you choose, as long as you do not sell access to them; donations and supporter memberships are fine;
-- relays are for use with the vrc-WiredExpressions client.
+- you may run a relay for use with the vrc-WiredExpressions client, for anyone you choose, admitting people by any criteria, as long as you do not sell access to it;
+- charging for access and showing advertising with it are selling; donations, and supporter tiers that give more than relay access, are not;
+- any other use falls under the license's general terms, which allow any purpose that does not compete with vrc-WiredExpressions.
+
+Where this summary and the license differ, the license governs.
 
 Running the relay also means accepting the [EULA](EULA.md). Third-party crates and their licenses are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt); the image carries all three files in `/usr/share/doc/vrc-we-server/`.
 
@@ -193,4 +196,9 @@ Contributions are welcome under the terms in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contact
 
-oblivius · projects@oblivius.dev · https://github.com/99oblivius
+oblivius (Livi)
+
+- Discord: https://discord.gg/B9DRpBMd6U, for feedback and questions
+- Email: projects@oblivius.dev
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes, never in a public issue.

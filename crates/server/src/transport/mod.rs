@@ -282,7 +282,6 @@ async fn handle_connection(socket: WebSocket, state: AppState, ip: IpAddr) {
                         tracing::warn!(
                             conn_id,
                             recipient = r.id,
-                            ?tag,
                             "recipient backlog full; disconnecting it to force re-sync"
                         );
                         r.kill.notify_one();
