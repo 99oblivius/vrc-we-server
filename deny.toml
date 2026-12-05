@@ -17,3 +17,9 @@ ignore = true
 
 [advisories]
 yanked = "deny"
+# chrono is unmaintained, with no patched version. It arrives only through
+# rustls-acme, whose latest release still depends on it; drop this once a
+# rustls-acme release no longer does.
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono, through rustls-acme 0.15.4, the latest release" },
+]
