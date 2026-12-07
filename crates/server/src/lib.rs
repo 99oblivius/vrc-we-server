@@ -1,3 +1,4 @@
+pub mod acme_cache;
 pub mod bridge;
 pub mod ratelimit;
 pub mod routing;

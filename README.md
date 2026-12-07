@@ -126,7 +126,7 @@ Nginx Proxy Manager trusts `X-Real-IP` from CDN and private ranges by default; a
 | `VRC_WE_BIND` | `0.0.0.0:8443` (image) / `127.0.0.1:8443` (plain, outside the image) / `0.0.0.0:443` (TLS, outside the image) | Listen address. `0.0.0.0` also accepts IPv6 where the host allows a dual-stack socket. |
 | `VRC_WE_TLS_DOMAINS` | unset | Comma-separated domains to obtain certificates for. Set, it enables in-process TLS. |
 | `VRC_WE_TLS_EMAIL` | unset (required with TLS) | Let's Encrypt account contact. |
-| `VRC_WE_TLS_CACHE` | `/var/lib/vrc-we/acme` (image) / `./acme-cache` | Where certificates are kept. Mount a volume here; the relay refuses to start if it cannot write to it (the image runs as uid 65532). |
+| `VRC_WE_TLS_CACHE` | `/var/lib/vrc-we/acme` (image) / `./acme-cache` | Where certificates and the account key are kept, readable by the service user only and replaced whole, so a crash leaves the previous file. Mount a volume here; the relay refuses to start if it cannot write to it (the image runs as uid 65532). |
 | `VRC_WE_RELAY_TRUSTED_PROXIES` | unset | Addresses and CIDR ranges of your own reverse proxies, comma-separated (see [Hosting](#behind-your-own-reverse-proxy)). |
 | `VRC_WE_RELAY_MAX_BYTES_PER_SEC` | `10000000` | Sustained inbound bytes per second, per client address. An IPv6 address counts as its /64 here and in every limit below. |
 | `VRC_WE_RELAY_MAX_BURST_BYTES` | `20000000` | Token-bucket depth: the largest momentary burst tolerated. |

@@ -5,7 +5,6 @@ use std::time::Duration;
 
 use axum_server::accept::Accept;
 use futures_util::future::BoxFuture;
-use rustls_acme::caches::DirCache;
 use rustls_acme::futures_rustls::server::TlsStream;
 use rustls_acme::futures_rustls::LazyConfigAcceptor;
 use rustls_acme::rustls;
@@ -13,6 +12,8 @@ use rustls_acme::{is_tls_alpn_challenge, AcmeConfig, CertCache, EventError, Even
 use thiserror::Error;
 use tokio::net::TcpStream;
 use tokio_util::compat::{Compat, FuturesAsyncReadCompatExt, TokioAsyncReadCompatExt};
+
+use crate::acme_cache::{ensure_dir, AcmeCache};
 
 /// What a connection gets to finish its TLS handshake, or a certificate
 /// challenge's.
@@ -60,7 +61,7 @@ impl AcmeSettings {
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("./acme-cache"));
         let probe = cache_dir.join(".write-probe");
-        std::fs::create_dir_all(&cache_dir)
+        ensure_dir(&cache_dir)
             .and_then(|()| std::fs::write(&probe, b""))
             .and_then(|()| std::fs::remove_file(&probe))
             .map_err(|e| TlsError::CacheNotWritable(cache_dir.clone(), e))?;
@@ -78,12 +79,12 @@ impl AcmeSettings {
     /// `health` follows the certificate for `/health`.
     pub fn into_acceptor(self, health: Arc<CertHealth>) -> TlsAcceptor {
         let certs = WatchedCertCache {
-            dir: DirCache::new(self.cache_dir.clone()),
+            cache: AcmeCache::new(self.cache_dir.clone()),
             health: health.clone(),
         };
         let mut state = AcmeConfig::new(self.domains.clone())
             .contact_push(format!("mailto:{}", self.email))
-            .cache_compose(certs, DirCache::new(self.cache_dir))
+            .cache_compose(certs, AcmeCache::new(self.cache_dir))
             .directory_lets_encrypt(true)
             .state();
         let acceptor = TlsAcceptor::new(
@@ -501,10 +502,10 @@ fn not_after(pem: &[u8]) -> Option<(i64, String)> {
         })
 }
 
-/// The certificate cache: `DirCache`, recording each certificate it loads
-/// or stores in `CertHealth`.
+/// The certificate cache, recording each certificate it loads or stores in
+/// `CertHealth`.
 struct WatchedCertCache {
-    dir: DirCache<PathBuf>,
+    cache: AcmeCache,
     health: Arc<CertHealth>,
 }
 
@@ -517,7 +518,7 @@ impl CertCache for WatchedCertCache {
         domains: &[String],
         directory_url: &str,
     ) -> Result<Option<Vec<u8>>, Self::EC> {
-        let pem = self.dir.load_cert(domains, directory_url).await?;
+        let pem = self.cache.load_cert(domains, directory_url).await?;
         if let Some(pem) = &pem {
             self.health.record(pem);
         }
@@ -531,7 +532,7 @@ impl CertCache for WatchedCertCache {
         cert: &[u8],
     ) -> Result<(), Self::EC> {
         self.health.record(cert);
-        self.dir.store_cert(domains, directory_url, cert).await
+        self.cache.store_cert(domains, directory_url, cert).await
     }
 }
 
@@ -840,7 +841,7 @@ mod tests {
     fn the_acme_acceptor_before_its_first_certificate_is_not_ready() {
         let tmp = tempfile::tempdir().unwrap();
         let state = AcmeConfig::new(["relay.test"])
-            .cache(DirCache::new(tmp.path().to_path_buf()))
+            .cache(AcmeCache::new(tmp.path().to_path_buf()))
             .directory_lets_encrypt(true)
             .state();
         let config =
