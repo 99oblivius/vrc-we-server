@@ -1356,6 +1356,9 @@ version = "0.0.0"
 dependencies = [
  "serde",
  "serde_bytes",
+ "socket2",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

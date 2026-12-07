@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv6Addr};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -97,6 +97,17 @@ impl RateLimitConfig {
 pub enum ConnDecision {
     Allow,
     Reject { retry_after_secs: u64 },
+}
+
+/// The key a limit applies to: an IPv6 address folds to its /64, the
+/// block a registry allocation is (RFC 6177), since one holder owns every
+/// address in it and per-address limits would otherwise multiply by 2^64.
+/// IPv4 is kept whole; a mapped IPv4 socket is its IPv4 address.
+pub fn limit_key(ip: IpAddr) -> IpAddr {
+    match ip.to_canonical() {
+        IpAddr::V4(v4) => IpAddr::V4(v4),
+        IpAddr::V6(v6) => IpAddr::V6(Ipv6Addr::from(u128::from(v6) & (u128::MAX << 64))),
+    }
 }
 
 struct IpState {
@@ -221,7 +232,9 @@ impl RateLimiter {
             state.retain(|_, s| !s.spent(now, &self.cfg));
         }
         let burst = self.cfg.max_burst_bytes as f64;
-        let entry = state.entry(ip).or_insert_with(|| IpState::new(now, burst));
+        let entry = state
+            .entry(limit_key(ip))
+            .or_insert_with(|| IpState::new(now, burst));
 
         if let Some(until) = entry.throttled_until {
             if now < until {
@@ -263,7 +276,9 @@ impl RateLimiter {
     fn consume_at(&self, ip: IpAddr, bytes: usize, now: Instant) -> bool {
         let mut state = self.state.lock();
         let burst = self.cfg.max_burst_bytes as f64;
-        let entry = state.entry(ip).or_insert_with(|| IpState::new(now, burst));
+        let entry = state
+            .entry(limit_key(ip))
+            .or_insert_with(|| IpState::new(now, burst));
         let elapsed = now.duration_since(entry.last_refill).as_secs_f64();
         entry.last_refill = now;
         entry.tokens = (entry.tokens + elapsed * self.cfg.max_bytes_per_sec as f64).min(burst);
@@ -466,5 +481,42 @@ mod tests {
             assert_eq!(rl.check_connection_at(addr, t0), ConnDecision::Allow);
             assert_eq!(rl.check_connection_at(addr, t0), ConnDecision::Allow);
         }
+    }
+
+    #[test]
+    fn one_ipv6_allocation_is_one_limit() {
+        let rl = RateLimiter::new(cfg());
+        let t0 = Instant::now();
+        let a: IpAddr = "2001:db8:1:2::1".parse().unwrap();
+        let b: IpAddr = "2001:db8:1:2:ffff:ffff:ffff:ffff".parse().unwrap();
+        let other: IpAddr = "2001:db8:1:3::1".parse().unwrap();
+        for i in 0..100 {
+            assert_eq!(
+                rl.check_connection_at(a, t0 + Duration::from_millis(i)),
+                ConnDecision::Allow
+            );
+        }
+        assert!(
+            matches!(
+                rl.check_connection_at(b, t0 + Duration::from_millis(100)),
+                ConnDecision::Reject { .. }
+            ),
+            "an address in the same /64 draws on the same window"
+        );
+        assert_eq!(
+            rl.check_connection_at(other, t0 + Duration::from_millis(100)),
+            ConnDecision::Allow,
+            "another /64 is its own"
+        );
+        assert!(rl.consume_at(a, 2000, t0));
+        assert!(!rl.consume_at(b, 1, t0), "the byte bucket is the /64's too");
+        assert_eq!(
+            limit_key("::ffff:1.2.3.4".parse().unwrap()),
+            IpAddr::V4([1, 2, 3, 4].into())
+        );
+        assert_eq!(
+            limit_key(IpAddr::V4([9, 9, 9, 9].into())),
+            IpAddr::V4([9, 9, 9, 9].into())
+        );
     }
 }

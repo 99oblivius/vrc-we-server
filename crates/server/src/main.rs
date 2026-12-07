@@ -2,6 +2,7 @@ use std::io::IsTerminal;
 use std::net::{SocketAddr, TcpListener};
 use std::sync::Arc;
 
+use relay_wire::logging::EscapedFields;
 use relay_wire::EULA_VERSION;
 use tracing_subscriber::EnvFilter;
 
@@ -73,6 +74,7 @@ async fn main() {
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .with_ansi(std::io::stdout().is_terminal())
+        .fmt_fields(EscapedFields)
         .init();
 
     if !eula_accepted(std::env::var("VRC_WE_ACCEPT_EULA").ok().as_deref()) {
@@ -90,7 +92,7 @@ async fn main() {
 }
 
 fn bind(addr: SocketAddr) -> std::io::Result<TcpListener> {
-    TcpListener::bind(addr).inspect_err(|e| {
+    relay_wire::listen::tcp_listener(addr).inspect_err(|e| {
         if e.raw_os_error() == Some(10013) {
             // WSAEACCES: the port sits in a Windows excluded range
             // (Hyper-V/WSL/WinNAT) or a firewall blocks it. The `netsh` hint

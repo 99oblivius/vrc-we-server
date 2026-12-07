@@ -101,7 +101,7 @@ impl AcmeSettings {
                     Ok(ok) => {
                         let valid_until = health.valid_until();
                         if let Some(line) = cert_progress(&ok, ready, valid_until.as_deref()) {
-                            tracing::info!("certificate: {line}");
+                            tracing::info!(%line, "certificate");
                         }
                         if matches!(ok, EventOk::DeployedCachedCert | EventOk::DeployedNewCert) {
                             ready = true;
