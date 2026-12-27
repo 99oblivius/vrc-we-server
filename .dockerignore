@@ -3,6 +3,7 @@
 !Cargo.lock
 !crates/
 !LICENSE
+!ADDITIONAL_TERMS.md
 !EULA.md
 !THIRD-PARTY-NOTICES.txt
 crates/**/target

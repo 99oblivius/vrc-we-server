@@ -1,6 +1,6 @@
 # vrc-WiredExpressions End User License Agreement
 
-**Version 2026-12**
+**Version 2027-01**
 
 This agreement ("EULA") is between you and **oblivius** ("Licensor", "we", "us"), a developer in the Canton of Jura, Switzerland. It covers:
 
@@ -8,7 +8,7 @@ This agreement ("EULA") is between you and **oblivius** ("Licensor", "we", "us")
 - the **Relay Software**: the vrc-we-server relay, as source code and as the Docker image `99oblivius/vrc-we-server`;
 - the **Official Relay**: the instance of the Relay Software that we run at `vrcwe.oblivius.dev`.
 
-**Acceptance.** You accept this EULA by choosing *Accept* when the Client asks, or by setting `VRC_WE_ACCEPT_EULA=2026-12` when you run the Relay Software. If you do not agree, do not use them.
+**Acceptance.** You accept this EULA by choosing *Accept* when the Client asks, or by setting `VRC_WE_ACCEPT_EULA=2027-01` when you run the Relay Software. If you do not agree, do not use them.
 
 **This EULA contains a disclaimer of warranties (section 8) and a limitation of our liability (section 9). Part E is our privacy notice.**
 
@@ -17,7 +17,7 @@ This agreement ("EULA") is between you and **oblivius** ("Licensor", "we", "us")
 - **Operator**: anyone who runs an instance of the Relay Software, including us for the Official Relay.
 - **Peer**: another Client user you pair with.
 - **Extension**: software that the Client loads and that is not part of the Client (section 6).
-- **Relay License**: the PolyForm Shield License 1.0.0, together with the Additional Permission in the Relay Software's `LICENSE` file, under which the Relay Software is published.
+- **Relay License**: the PolyForm Perimeter License 1.0.1, together with the Additional Terms in the Relay Software's `ADDITIONAL_TERMS.md` file, under which the Relay Software is published.
 - **Telemetry**: data about you, your device or your use of the Client, collected for analytics, diagnostics, advertising, product improvement or any purpose other than performing a function you use.
 - **Applicable Laws**: the laws, rules, regulations and binding orders that apply to you or to us.
 

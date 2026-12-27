@@ -4,7 +4,7 @@ Pull requests are welcome. Open an issue first for anything larger than a fix, s
 
 ## Contribution license
 
-The software in this repository is offered under the [PolyForm Shield License 1.0.0 and an Additional Permission](LICENSE). The relay's wire crate is also built into the closed-source vrc-WiredExpressions client, so contributions need broader terms than the license gives back.
+The software in this repository is offered under the [PolyForm Perimeter License 1.0.1](LICENSE) with [Additional Terms](ADDITIONAL_TERMS.md). The relay's wire crate is also built into the closed-source vrc-WiredExpressions client, so contributions need broader terms than the license gives back.
 
 By submitting a contribution (a pull request, patch, or any other material) to this repository, you:
 

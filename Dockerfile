@@ -20,10 +20,10 @@ FROM gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57
 LABEL org.opencontainers.image.title="vrc-we-server" \
       org.opencontainers.image.description="The vrc-WiredExpressions relay" \
       org.opencontainers.image.source="https://github.com/99oblivius/vrc-we-server" \
-      org.opencontainers.image.licenses="LicenseRef-PolyForm-Shield-1.0.0-with-Additional-Permission"
+      org.opencontainers.image.licenses="LicenseRef-PolyForm-Perimeter-1.0.1-with-Additional-Terms"
 COPY --from=build /tmp/vrc-we-server /usr/local/bin/vrc-we-server
 COPY --from=build --chown=65532:65532 /out/var/lib/vrc-we /var/lib/vrc-we
-COPY LICENSE EULA.md THIRD-PARTY-NOTICES.txt /usr/share/doc/vrc-we-server/
+COPY LICENSE ADDITIONAL_TERMS.md EULA.md THIRD-PARTY-NOTICES.txt /usr/share/doc/vrc-we-server/
 USER nonroot
 ENV VRC_WE_BIND=0.0.0.0:8443 \
     VRC_WE_TLS_CACHE=/var/lib/vrc-we/acme

@@ -1,8 +1,9 @@
 Third-party software in vrc-we-server
 =====================================
 
-vrc-we-server is licensed under the terms in LICENSE. It includes the
-following third-party crates, each under the license reproduced below.
+vrc-we-server is licensed under the terms in LICENSE and
+ADDITIONAL_TERMS.md. It includes the following third-party crates, each under
+the license reproduced below.
 
 Overview
 --------
@@ -2319,10 +2320,10 @@ Used by:
   quote 1.0.47 (https://github.com/dtolnay/quote)
   rustix 1.1.6 (https://github.com/bytecodealliance/rustix)
   rustls-acme 0.15.4 (https://github.com/FlorianUekermann/rustls-acme)
-  serde 1.0.229 (https://github.com/serde-rs/serde)
+  serde 1.0.230 (https://github.com/serde-rs/serde)
   serde_bytes 0.11.19 (https://github.com/serde-rs/bytes)
-  serde_core 1.0.229 (https://github.com/serde-rs/serde)
-  serde_derive 1.0.229 (https://github.com/serde-rs/serde)
+  serde_core 1.0.230 (https://github.com/serde-rs/serde)
+  serde_derive 1.0.230 (https://github.com/serde-rs/serde)
   serde_json 1.0.157 (https://github.com/serde-rs/json)
   serde_path_to_error 0.1.20 (https://github.com/dtolnay/path-to-error)
   syn 2.0.119 (https://github.com/dtolnay/syn)
