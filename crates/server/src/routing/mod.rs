@@ -38,7 +38,7 @@ pub struct ConnHandle {
     pub send: mpsc::Sender<ServerFrame>,
     /// Fires when this connection must be torn down (e.g. its outbound backlog
     /// overflowed). The owning connection task closes cleanly so the client
-    /// reconnects and re-syncs rather than silently missing a routed frame.
+    /// reconnects and re-syncs, and never misses a routed frame silently.
     pub kill: Arc<Notify>,
 }
 

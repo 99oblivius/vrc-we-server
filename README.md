@@ -1,31 +1,33 @@
 # vrc-we-server
 
-The relay for [vrc-WiredExpressions](https://github.com/99oblivius), a desktop app that controls VRChat avatar expressions locally and, with consent, between paired friends. Clients that can't reach each other directly meet on a relay, which forwards their end-to-end encrypted traffic.
+The relay for [vrc-WiredExpressions](https://github.com/99oblivius), a desktop app that controls your VRChat avatar and lets friends you trust control it as well. Your app and your friends' apps talk through the relay, so you never connect to each other directly. Everything is end-to-end encrypted, and the relay can't read any of it.
 
-This repository is the relay's complete source and the source of the `99oblivius/vrc-we-server` Docker image, so anyone can check what a relay does with the traffic it carries.
+This is the full source of the `99oblivius/vrc-we-server` Docker image. Feel free to look through it, host your own or fork it.
 
 ## What a relay sees
 
-A relay is a routing-only fabric. Clients register opaque 16-byte routing tags on one WebSocket each; the relay forwards each payload to the other holders of its tag.
+Apps connect with one WebSocket each and register 16-byte routing tags. When one sends a message to a tag, the relay passes it on to whoever else registered that tag.
 
-- **It cannot read or forge traffic.** Every payload is a Noise message encrypted between the two clients. The relay never holds a key.
-- **It keeps no traffic.** Frames are forwarded, never stored. Routing state lives in memory and ends with the connection. A client address stays in the rate limiter only while it still limits something, and a sweep every 10 s drops the rest.
-- **Its log names no one.** It holds times, connection numbers and events, and at `debug` and below the client versions and tags too; never a client IP address, at any level. The compose file keeps 30 MB of it.
-- **It does see metadata:**
-  - the source address of every connection, which tags each connection registers, and the client version it reports;
-  - each client registers every contact's long-lived tag on one connection, so an operator could intersect tag sets across connections and infer who is paired with whom;
-  - how much traffic flows, and when.
-- **Its operator can deny service:** drop or delay frames, close connections, or withdraw a pairing request still waiting for an answer.
+No relay can read or forge your messages, even a modified one. They're encrypted between the two apps with Noise, and the relay never has a key.
 
-The client's [EULA](EULA.md) tells its users that every relay they use sees this metadata.
+This relay also doesn't keep:
+
+- Messages. They're passed on and never stored. Routing only stays in memory while an app is connected.
+- IP addresses in its log, at any level. The log has times, connection numbers, events, and the version of any client it refuses. `debug` and `trace` add every client's version and the tags. The compose file keeps up to 30 MB of logs.
+
+Any relay can see:
+
+- Each connection's IP address, the tags it registers, and the client's version. This relay only holds an address in memory while it counts towards a rate limit, and clears the rest every 10 seconds.
+- How much traffic there is, and when.
+- Who might be paired with whom. An app registers a long-lived tag for each contact on one connection, so an operator who compares tags between connections could work that out.
+
+An operator can also drop or delay messages, close connections, or withdraw a request that is still waiting for an answer. The [EULA](EULA.md) tells users about all of this.
 
 ## Quick start
 
-The relay runs from the `99oblivius/vrc-we-server` image. Pick a DNS name that points at the host, and give the relay the host's public port 443. It obtains its certificate in-process through Let's Encrypt, which checks the name there.
+You need a domain name that points to your host, and port 443 open to the internet. The relay gets its own certificate from Let's Encrypt.
 
-If another service already holds port 443, run the relay [behind that service's proxy](#behind-your-own-reverse-proxy) instead.
-
-Both forms below set up the same container. `podman` and `podman compose` take them unchanged.
+If something else already uses port 443, run the relay [behind your reverse proxy](#behind-your-own-reverse-proxy).
 
 ### Compose
 
@@ -34,7 +36,7 @@ Save this as `compose.yml` and run `docker compose up -d`:
 ```yaml
 services:
   relay:
-    image: 99oblivius/vrc-we-server:latest     # or pin a release, e.g. :2026.1
+    image: 99oblivius/vrc-we-server:latest     # or pin a release tag
     restart: unless-stopped
     ports:
       - "443:8443"
@@ -62,7 +64,7 @@ volumes:
   acme-cache:
 ```
 
-The repository's [`compose.yml`](compose.yml) is the same file with every setting annotated, reading its values from the environment.
+The [`compose.yml`](compose.yml) in this repository also has comments for every setting, and reads its values from your environment.
 
 ### docker run
 
@@ -80,95 +82,82 @@ docker run -d --name vrc-we-server --restart unless-stopped \
 
 ### First start
 
-The relay loads its certificate from the volume, or orders one from Let's Encrypt, which reaches it on port 443. Until the certificate is ready, clients cannot connect.
+The first time, the relay orders a certificate from Let's Encrypt, who checks your domain on port 443. Clients can connect once it's ready. You can follow each step in the logs (`docker compose logs` or `docker logs vrc-we-server`), and the container turns healthy a few seconds after.
 
-The logs (`docker compose logs`, or `docker logs vrc-we-server`) report each step and say when clients can connect. The container turns healthy at the same moment, and the logs give the certificate's end date.
+Your users then connect to `relay.example.com`.
 
-Renewal happens in place, starting 30 days before expiry, and needs port 443 again.
+If the order fails, the log shows Let's Encrypt's reason. A timeout usually means port 443 doesn't reach your host. The relay tries again after 12 minutes, twice, then after an hour, then every 6 hours. If you fixed the problem, restart it to retry right away (Let's Encrypt allows five failures an hour for a name).
 
-If an order fails, the log quotes Let's Encrypt's reason. A timeout, for example, means port 443 does not reach the host.
-
-The relay retries after 12 minutes, twice, then after an hour, then every 6 hours until it succeeds. Let's Encrypt blocks a name for an hour after five failures. Fix the setup and restart the relay to retry at once.
-
-A failed renewal keeps the current certificate in use. After five in a row, at the attempt that follows the first 6-hour wait, the container turns unhealthy and the log says why. Clients keep connecting until the certificate expires.
-
-An expired certificate is unhealthy too.
-
-Clients then connect to `relay.example.com`.
+Certificates renew on their own after two thirds of their life, which is 30 days before a 90-day one expires. Port 443 needs to stay open for that. If a renewal fails, the relay keeps using the current certificate. After five failures in a row the container turns unhealthy and the log says why, but clients can still connect until the certificate expires.
 
 ## Hosting
 
 ### Directly
 
-Port 443 reaches the relay, which terminates TLS itself, as in the quick start. Leave `VRC_WE_RELAY_TRUSTED_PROXIES` unset: the relay then rate-limits by each connection's own source address, which cannot be forged.
+Port 443 goes straight to the relay, which is what the quick start does. Leave `VRC_WE_RELAY_TRUSTED_PROXIES` unset, so rate limits use the real address of each connection.
 
 ### Behind your own reverse proxy
 
-Leave the TLS variables empty. The relay serves plain HTTP on port 8443, and the proxy terminates TLS. Clients only connect over TLS, so publish the port to the proxy alone, for example `127.0.0.1:8443:8443` (`-p 127.0.0.1:8443:8443`).
+Leave the TLS variables empty. The relay then serves plain HTTP on port 8443, and your proxy handles TLS. Clients only connect over TLS, so only let the proxy reach that port, for example with `127.0.0.1:8443:8443` (`-p 127.0.0.1:8443:8443`).
 
-The proxy must:
+Your proxy must:
 
-- forward WebSocket upgrades on `/ws` and keep idle connections open for at least 60 s;
-- speak HTTP/1.1 to the relay, which answers one request per connection and serves no HTTP/2;
-- append the address that connected to it to `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`).
+- Forward WebSocket upgrades on `/ws`, and keep idle connections open for at least 60 seconds.
+- Speak HTTP/1.1 to the relay. It answers one request per connection and doesn't support HTTP/2.
+- Add the client's address to `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`).
 
-Set `VRC_WE_RELAY_TRUSTED_PROXIES` to the proxy's address, and to [your CDN's ranges](https://www.cloudflare.com/ips/) if one sits in front.
+Set `VRC_WE_RELAY_TRUSTED_PROXIES` to your proxy's address. If you use a CDN, add [its ranges](https://www.cloudflare.com/ips/) as well.
 
-The relay reads `X-Forwarded-For` only as far as these addresses wrote it, so a client cannot forge its own. A missing range fails safe: that traffic is rate-limited as one client. `0.0.0.0/0` and `::/0` are refused.
+The relay only trusts the part of `X-Forwarded-For` that these addresses wrote, so clients can't fake theirs. If you forget a range, everyone behind it shares one rate limit. `0.0.0.0/0` and `::/0` are refused.
 
-Nginx Proxy Manager trusts `X-Real-IP` from CDN and private ranges by default; add `set_real_ip_from 127.0.0.1/32;` to the host's advanced configuration so it keeps the address that connected.
+If you use Nginx Proxy Manager, add `set_real_ip_from 127.0.0.1/32;` to the host's advanced configuration. By default it trusts `X-Real-IP` from CDN and private ranges, and would lose the client's real address.
 
 ## Configuration
 
-| Variable | Default | Purpose |
+| Variable | Default | What it does |
 |---|---|---|
-| `VRC_WE_ACCEPT_EULA` | unset (required) | The [EULA](EULA.md) version you accept, e.g. `2027-01`. The relay refuses to start unless it names the version the release requires. |
-| `VRC_WE_BIND` | `0.0.0.0:8443` (image) / `127.0.0.1:8443` (plain, outside the image) / `0.0.0.0:443` (TLS, outside the image) | Listen address. `0.0.0.0` also accepts IPv6 where the host allows a dual-stack socket. |
-| `VRC_WE_TLS_DOMAINS` | unset | Comma-separated domains to obtain certificates for. Set, it enables in-process TLS. |
-| `VRC_WE_TLS_EMAIL` | unset (required with TLS) | Let's Encrypt account contact. |
-| `VRC_WE_TLS_CACHE` | `/var/lib/vrc-we/acme` (image) / `./acme-cache` | Where certificates and the account key are kept, readable by the service user only and replaced whole, so a crash leaves the previous file. Mount a volume here; the relay refuses to start if it cannot write to it (the image runs as uid 65532). |
-| `VRC_WE_RELAY_TRUSTED_PROXIES` | unset | Addresses and CIDR ranges of your own reverse proxies, comma-separated (see [Hosting](#behind-your-own-reverse-proxy)). |
-| `VRC_WE_RELAY_MAX_BYTES_PER_SEC` | `10000000` | Sustained inbound bytes per second, per client address. An IPv6 address counts as its /64 here and in every limit below. |
-| `VRC_WE_RELAY_MAX_BURST_BYTES` | `20000000` | Token-bucket depth: the largest momentary burst tolerated. |
-| `VRC_WE_RELAY_CONN_RATE_PER_IP` | `20` | New connections per second from one address that, sustained across the window, trip the penalty. |
-| `VRC_WE_RELAY_CONN_WINDOW_SECS` | `5` | Window for the connection rate. |
-| `VRC_WE_RELAY_CONN_THROTTLE_SECS` | `60` | Penalty duration. |
-| `VRC_WE_RELAY_CONN_THROTTLE_RATE` | `1` | Connections per second allowed from a penalized address. |
-| `VRC_WE_RELAY_MAX_IP_ENTRIES` | `100000` | Per-address state table size; idle entries are pruned past it. |
+| `VRC_WE_ACCEPT_EULA` | unset (required) | The [EULA](EULA.md) version you accept, like `2027-01`. The relay only starts with the version its release asks for. |
+| `VRC_WE_BIND` | `0.0.0.0:8443` (image) / `127.0.0.1:8443` (plain, outside the image) / `0.0.0.0:443` (TLS, outside the image) | The address to listen on. `0.0.0.0` also accepts IPv6 if your host allows it. |
+| `VRC_WE_TLS_DOMAINS` | unset | Domains to get certificates for, comma-separated. Setting it turns on TLS. |
+| `VRC_WE_TLS_EMAIL` | unset (required with TLS) | Your contact for Let's Encrypt. |
+| `VRC_WE_TLS_CACHE` | `/var/lib/vrc-we/acme` (image) / `./acme-cache` | Where certificates and the account key are stored. Mount a volume here. The relay won't start if it can't write to it (the image runs as uid 65532). |
+| `VRC_WE_RELAY_TRUSTED_PROXIES` | unset | Addresses and CIDR ranges of your own reverse proxies, comma-separated ([see above](#behind-your-own-reverse-proxy)). |
+| `VRC_WE_RELAY_MAX_BYTES_PER_SEC` | `10000000` | Bytes per second allowed from one address. All limits here count an IPv6 /64 as one address. |
+| `VRC_WE_RELAY_MAX_BURST_BYTES` | `20000000` | The largest burst allowed from one address. |
+| `VRC_WE_RELAY_CONN_RATE_PER_IP` | `20` | New connections per second from one address before it gets slowed down. |
+| `VRC_WE_RELAY_CONN_WINDOW_SECS` | `5` | How many seconds that rate is measured over. |
+| `VRC_WE_RELAY_CONN_THROTTLE_SECS` | `60` | How long an address stays slowed down. |
+| `VRC_WE_RELAY_CONN_THROTTLE_RATE` | `1` | New connections per second allowed while slowed down. |
+| `VRC_WE_RELAY_MAX_IP_ENTRIES` | `100000` | How many addresses to track. Ones that no longer count are cleared every 10 seconds, or right away when this fills up. |
 | `RUST_LOG` | `info` | Log filter. |
 
 ### Limits and endpoints
 
-- `/ws` is the relay, `/health` answers `ok` (or 503 with the reason while the certificate is unhealthy), and `/pair` serves the static page that turns an invite link into a `vrc-we://` deep link. The invite token stays in the URL fragment, which browsers never send to the server.
-- A payload is one Noise message, at most 65 535 bytes; a larger one closes the connection.
-- A connection holds at most 1024 tags, and a tag at most 8 connections.
-- A recipient that falls 256 frames behind is disconnected rather than silently missing a frame; the client reconnects and re-synchronizes.
-- Over the byte budget, the relay sends `RateLimited` and closes the connection; over the connection rate, it answers HTTP 429 with `Retry-After`.
-- The image is distroless, runs as non-root, and checks its own health (`--healthcheck`, a request to `/health`, over TLS when TLS is on): healthy once a certificate is deployed, unhealthy while renewal keeps failing or once it expired. The compose file adds a read-only root filesystem, dropped capabilities, `no-new-privileges`, a 256 MB memory cap and rotated logs.
+- `/ws` is the relay.
+- `/health` answers 200 with the version, or 503 with the reason when the certificate is unhealthy.
+- `/pair` is a static page that turns an invite link into a `vrc-we://` link. The token stays in the URL fragment, which browsers never send to the server. An operator could still change that page to read it, and this is why both people compare six words before pairing.
+- A message can be up to 65,535 bytes. A larger one closes the connection.
+- A connection can have up to 1024 tags, and a tag up to 8 connections.
+- A client that falls 256 messages behind gets disconnected, so it never misses one silently. It reconnects and syncs again.
+- Over the byte limit, the relay sends `RateLimited` and closes the connection. Over the connection limit, it answers HTTP 429 with `Retry-After`.
+- The image is distroless, runs as non-root and checks its own health. The compose file adds a read-only filesystem, dropped capabilities, `no-new-privileges`, a 256 MB memory limit and rotated logs.
 
 ### Versions
 
-Two kinds of number, and only one of them is a contract.
+The client and the relay each tell the other which wire version they speak and the oldest one they accept. They connect if each speaks at least the other's minimum. Release numbers like `2026.1` only tell you which build you have.
 
-| Kind | Examples | Compared |
-|---|---|---|
-| release | `2026.1` on the image, the client's `2026.379` | never; it names a build |
-| contract | `wire`, `minClient`, `minRelay`, the EULA version | on every connection |
-
-The client and the relay each state the wire version they speak and the oldest they accept. A link works when each speaks at least the other's minimum, and the relay closes a connection whose first frame is not a hello it accepts.
-
-Both sides report the same values where a person or a monitor can read them:
+You can check yours here:
 
 ```bash
 curl -s https://relay.example.com/health
-# {"status":"pass","serviceId":"vrc-we-server","version":"2026.1",
+# {"status":"pass","serviceId":"vrc-we-server","version":"<release>",
 #  "wire":2,"minClient":2,"minRelay":2,"eula":"2027-01"}
-curl -s https://relay.example.com/.well-known/vrc-we   # the same build, without health
+curl -s https://relay.example.com/.well-known/vrc-we   # the same fields, always answered
 ```
 
-`/health` follows the health-check response format, and answers 503 with `"status":"fail"` and the reason while the certificate is unhealthy. The client sends its own release version in its hello; the relay logs it beside the wire range, so a support question is answered from either side.
+`/health` follows the health check response format. At `debug`, the log shows the version of every client that connects.
 
-Raising `WIRE_VERSION` is the one change that needs a release note of its own. Raising `MIN_CLIENT_WIRE` or `MIN_RELAY_WIRE` drops old clients or old relays and should be rarer still.
+When a new `WIRE_VERSION` comes out, the release notes say so. The relay keeps accepting the previous one for at least two weeks after the matching client is out, unless the old one has a security flaw. Please update your relay before your client.
 
 ## Building
 
@@ -178,24 +167,24 @@ VRC_WE_ACCEPT_EULA=2027-01 cargo run -p server   # plain HTTP on 127.0.0.1:8443
 docker build -t vrc-we-server:local .            # needs BuildKit (docker buildx)
 ```
 
-Rust 1.95 or newer. To run a local image, set `image: vrc-we-server:local` in `compose.yml`.
+You need Rust 1.95 or newer. To use your own image, set `image: vrc-we-server:local` in `compose.yml`.
 
 ## License
 
-The relay is source-available under the [PolyForm Perimeter License 1.0.1](LICENSE) with [Additional Terms](ADDITIONAL_TERMS.md): fork it, change it and host it for anyone, but do not sell access to a vrc-WiredExpressions relay or market one as a substitute for this one. The license and its terms govern, not this summary.
+[PolyForm Perimeter 1.0.1](LICENSE) with [Additional Terms](ADDITIONAL_TERMS.md). You can fork the relay, change it and host it for anyone. You can't sell access to a vrc-WiredExpressions relay, or market one as a substitute for this one. If this summary and the license disagree, the license applies.
 
-Running the relay also means accepting the [EULA](EULA.md). Third-party licenses are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The image carries all four files in `/usr/share/doc/vrc-we-server/`.
+You also need to accept the [EULA](EULA.md) to run it. Third-party licenses are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The image has all four files in `/usr/share/doc/vrc-we-server/`.
 
-Contributions are welcome under [CONTRIBUTING.md](CONTRIBUTING.md).
+## Contributing
+
+Contributions are welcome! Have a look at [CONTRIBUTING.md](CONTRIBUTING.md) first. If you find a vulnerability, please report it privately ([SECURITY.md](SECURITY.md)).
 
 ## Contact
 
 oblivius (Livi)
 
-- Discord: https://discord.gg/B9DRpBMd6U, for feedback and questions
+- Discord: https://discord.gg/B9DRpBMd6U (feedback and questions are welcome)
 - Email: projects@oblivius.dev
-
-Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes, never in a public issue.
 
 ## AI transparency
 

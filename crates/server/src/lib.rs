@@ -86,7 +86,7 @@ pub fn build_router(state: AppState) -> Router {
         .layer(map_response(close_unless_upgraded))
 }
 
-/// What this build is, answered where a person or a monitor looks.
+/// The versions of this build, for people and monitors.
 #[derive(serde::Serialize)]
 struct Build {
     /// `pass` or `fail`, as the health-check response format has it.

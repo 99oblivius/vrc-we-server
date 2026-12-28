@@ -1,6 +1,6 @@
 # Contributing
 
-Pull requests are welcome. Open an issue first for anything larger than a fix, so the change can be agreed before you write it.
+Pull requests are welcome! If it's more than a fix, please open an issue first so we can agree on it before you spend time writing it.
 
 ## Contribution license
 
@@ -16,7 +16,7 @@ You keep the copyright in your contribution.
 
 ## Checks
 
-Every pull request must pass:
+Every pull request must pass these:
 
 ```bash
 cargo fmt --all --check
@@ -24,13 +24,13 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-A change to a dependency must also keep [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) current:
+If you changed a dependency, update [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) in the same commit:
 
 ```bash
 cargo about generate --locked about.hbs -o THIRD-PARTY-NOTICES.txt
 ```
 
-A change to `ClientFrame` or `ServerFrame` bumps `WIRE_VERSION` in `crates/relay-wire`.
+If you changed `ClientFrame` or `ServerFrame`, raise `WIRE_VERSION` in `crates/relay-wire`.
 
 ## Commit messages
 

@@ -34,8 +34,8 @@ jobs:
           build-args: APP_VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      # The version the image carries is the tag without its "v": the release
-      # says the same, and a re-run replaces it rather than adding to it.
+      # The image and the release both use the tag without its "v". A re-run
+      # replaces the release.
       - name: publish the release
         run: |
           gh release delete "$GITHUB_REF_NAME" --yes --cleanup-tag=false || true

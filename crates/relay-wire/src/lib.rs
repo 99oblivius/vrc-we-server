@@ -77,8 +77,8 @@ pub enum ServerFrame {
         tag: RouteTag,
     },
     /// The relay is shedding this connection for exceeding a rate limit. The
-    /// client should surface it and back off for `retry_after_secs` rather than
-    /// reconnecting immediately. Sent immediately before the socket is closed.
+    /// client should surface it and wait `retry_after_secs` before it
+    /// reconnects. Sent immediately before the socket is closed.
     RateLimited {
         retry_after_secs: u64,
     },

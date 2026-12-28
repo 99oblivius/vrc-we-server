@@ -1,6 +1,6 @@
 services:
   relay:
-    # Pin a release tag (e.g. 99oblivius/vrc-we-server:2026.1) to update deliberately.
+    # Pin a release tag (99oblivius/vrc-we-server:<release>) to update deliberately.
     image: 99oblivius/vrc-we-server:latest
     restart: unless-stopped
     ports:

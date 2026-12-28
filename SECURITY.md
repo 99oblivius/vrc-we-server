@@ -2,22 +2,22 @@
 
 ## Reporting a vulnerability
 
-Report it privately, never in a public issue, pull request or Discord channel:
+Please report it privately, and keep it out of public issues, pull requests and Discord channels. You can use:
 
-- through this repository's private vulnerability reporting (*Security* → *Report a vulnerability*);
-- by email to projects@oblivius.dev;
-- by direct message to Livi on the [Discord server](https://discord.gg/B9DRpBMd6U).
+- this repository's private reporting (*Security* → *Report a vulnerability*)
+- email: projects@oblivius.dev
+- a direct message to Livi on the [Discord server](https://discord.gg/B9DRpBMd6U)
 
-Say what is affected, how to reproduce it, and what it lets someone do. A proof of concept helps; keep it to what shows the problem.
+Tell me what is affected, how to reproduce it, and what it lets someone do. A small proof of concept helps a lot.
 
 ## What happens next
 
 - You get an answer within 7 days.
-- The fix is released first, then the problem is described publicly, crediting you unless you would rather not be named.
-- Please keep it private until the fix is out, or for 90 days after your report, whichever comes first. If a fix needs longer, we will say why and agree a date with you.
+- I release the fix first, and describe the problem publicly after. You'll be credited unless you'd prefer not to be named.
+- Please keep it private until the fix is out, or for 90 days after your report if that comes first. If I need longer, I'll tell you why and we agree on a date.
 
 ## Scope
 
-The relay in this repository and its Docker image, `99oblivius/vrc-we-server`. Only the latest release is supported.
+This covers the relay in this repository and its Docker image, `99oblivius/vrc-we-server`. Only the latest release is supported.
 
-A vulnerability in the vrc-WiredExpressions client, which is closed-source, goes to the same contacts.
+You can report a vulnerability in the vrc-WiredExpressions client through the same contacts.

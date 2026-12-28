@@ -337,7 +337,7 @@ enum Failure {
 
 /// How the relay answers a failed certificate step, given whether a
 /// certificate was already deployed: the log line's tail, and the pause
-/// before the next order. A restart retries at once.
+/// before the next order. A restart retries right away.
 fn on_failure(
     failure: Failure,
     ready: bool,
