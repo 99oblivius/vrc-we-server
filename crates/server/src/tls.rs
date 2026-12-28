@@ -782,6 +782,23 @@ mod tests {
         assert!(closed);
     }
 
+    /// Traffic recorded today stays unreadable to a later quantum computer.
+    #[tokio::test]
+    async fn a_connection_agrees_on_a_post_quantum_hybrid_key() {
+        let port = serve_tls_on_a_port(HANDSHAKE_DEADLINE, crate::FIRST_REQUEST_DEADLINE);
+        let agreed = tokio::task::spawn_blocking(move || {
+            let mut conn = client_to(any_certificate_config().unwrap(), "relay.test").unwrap();
+            let mut socket = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+            while conn.is_handshaking() {
+                conn.complete_io(&mut socket).unwrap();
+            }
+            conn.negotiated_key_exchange_group().unwrap().name()
+        })
+        .await
+        .unwrap();
+        assert_eq!(agreed, rustls::NamedGroup::X25519MLKEM768);
+    }
+
     #[tokio::test]
     async fn the_acceptor_answers_a_request_and_sets_nodelay() {
         let port = serve_tls_on_a_port(HANDSHAKE_DEADLINE, crate::FIRST_REQUEST_DEADLINE);

@@ -7,7 +7,7 @@ the license reproduced below.
 
 Overview
 --------
-MIT License: 157
+MIT License: 154
 ISC License: 4
 Apache License 2.0: 3
 BSD 3-Clause "New" or "Revised" License: 3
@@ -17,9 +17,9 @@ Unicode License v3: 1
 ================================================================================
 Apache License 2.0
 Used by:
-  aws-lc-sys 0.47.0 (https://github.com/aws/aws-lc-rs)
+  aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
   ryu 1.0.23 (https://github.com/dtolnay/ryu)
-  sync_wrapper 1.0.2 (https://github.com/Actyx/sync_wrapper)
+  sync_wrapper 1.0.3 (https://github.com/Actyx/sync_wrapper)
 
 Apache License
 Version 2.0, January 2004
@@ -171,7 +171,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
 BSD 3-Clause "New" or "Revised" License
 Used by:
-  aws-lc-sys 0.47.0 (https://github.com/aws/aws-lc-rs)
+  aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
 
 Copyright (c) <year> <owner>. 
 
@@ -189,7 +189,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 ================================================================================
 Community Data License Agreement Permissive 2.0
 Used by:
-  webpki-roots 1.0.11 (https://github.com/rustls/webpki-roots)
+  webpki-roots 1.0.12 (https://github.com/rustls/webpki-roots)
 
 # Community Data License Agreement - Permissive - Version 2.0
 
@@ -277,7 +277,7 @@ Used by:
 ================================================================================
 ISC License
 Used by:
-  rustls-webpki 0.103.16 (https://github.com/rustls/webpki)
+  rustls-webpki 0.103.17 (https://github.com/rustls/webpki)
 
 Except as otherwise noted, this project is licensed under the following
 (ISC-style) terms:
@@ -303,8 +303,8 @@ third-party/chromium/LICENSE.
 ================================================================================
 ISC License
 Used by:
-  aws-lc-rs 1.19.0 (https://github.com/aws/aws-lc-rs)
-  aws-lc-sys 0.47.0 (https://github.com/aws/aws-lc-rs)
+  aws-lc-rs 1.20.0 (https://github.com/aws/aws-lc-rs)
+  aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
 
 ISC License:
 
@@ -320,7 +320,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND ISC DISCLAIMS ALL WARRANTIES WITH REGARD TO
 MIT License
 Used by:
   atomic-waker 1.1.2 (https://github.com/smol-rs/atomic-waker)
-  futures-lite 2.6.1 (https://github.com/smol-rs/futures-lite)
+  futures-lite 2.7.0 (https://github.com/smol-rs/futures-lite)
 
 ===============================================================================
 
@@ -406,7 +406,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  form_urlencoded 1.2.2 (https://github.com/servo/rust-url)
+  form_urlencoded 1.2.3 (https://github.com/servo/rust-url)
 
 Copyright (c) 2013-2016 The rust-url developers
 
@@ -471,7 +471,7 @@ DEALINGS IN THE SOFTWARE.
 MIT License
 Used by:
   cfg-if 1.0.5 (https://github.com/rust-lang/cfg-if)
-  socket2 0.6.5 (https://github.com/rust-lang/socket2)
+  socket2 0.6.7 (https://github.com/rust-lang/socket2)
 
 Copyright (c) 2014 Alex Crichton
 
@@ -503,7 +503,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  mio 1.2.4 (https://github.com/tokio-rs/mio)
+  mio 1.2.6 (https://github.com/tokio-rs/mio)
 
 Copyright (c) 2014 Carl Lerche and other MIO contributors
 
@@ -529,7 +529,7 @@ THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  errno 0.3.14 (https://github.com/lambda-fairy/rust-errno)
+  errno 0.3.15 (https://github.com/lambda-fairy/rust-errno)
 
 Copyright (c) 2014 Chris Wong
 
@@ -593,8 +593,8 @@ Used by:
   num-bigint 0.4.8 (https://github.com/rust-num/num-bigint)
   num-integer 0.1.47 (https://github.com/rust-num/num-integer)
   num-traits 0.2.19 (https://github.com/rust-num/num-traits)
-  regex-automata 0.4.18 (https://github.com/rust-lang/regex)
-  regex-syntax 0.8.11 (https://github.com/rust-lang/regex)
+  regex-automata 0.4.19 (https://github.com/rust-lang/regex)
+  regex-syntax 0.8.12 (https://github.com/rust-lang/regex)
 
 Copyright (c) 2014 The Rust Project Developers
 
@@ -653,7 +653,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  hyper 1.12.0 (https://github.com/hyperium/hyper)
+  hyper 1.13.1 (https://github.com/hyperium/hyper)
 
 Copyright (c) 2014-2026 Sean McArthur
 
@@ -779,7 +779,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  hashbrown 0.17.1 (https://github.com/rust-lang/hashbrown)
+  hashbrown 0.17.2 (https://github.com/rust-lang/hashbrown)
 
 Copyright (c) 2016 Amanieu d'Antras
 
@@ -843,7 +843,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  rustls 0.23.46 (https://github.com/rustls/rustls)
+  rustls 0.23.49 (https://github.com/rustls/rustls)
 
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 
@@ -875,7 +875,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  httpdate 1.0.3 (https://github.com/pyfisch/httpdate)
+  httpdate 1.0.4 (https://github.com/pyfisch/httpdate)
 
 Copyright (c) 2016 Pyfisch
 
@@ -901,12 +901,9 @@ THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  lock_api 0.4.14 (https://github.com/Amanieu/parking_lot)
   lock_api 0.5.0 (https://github.com/Amanieu/parking_lot)
-  parking_lot 0.12.5 (https://github.com/Amanieu/parking_lot)
   parking_lot 0.13.0 (https://github.com/Amanieu/parking_lot)
   parking_lot_core 0.10.0 (https://github.com/Amanieu/parking_lot)
-  parking_lot_core 0.9.12 (https://github.com/Amanieu/parking_lot)
   thread_local 1.1.10 (https://github.com/Amanieu/thread_local-rs)
 
 Copyright (c) 2016 The Rust Project Developers
@@ -939,7 +936,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  indexmap 2.14.2 (https://github.com/indexmap-rs/indexmap)
+  indexmap 2.15.0 (https://github.com/indexmap-rs/indexmap)
 
 Copyright (c) 2016--2017
 
@@ -1190,7 +1187,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  h2 0.4.20 (https://github.com/hyperium/h2)
+  h2 0.4.21 (https://github.com/hyperium/h2)
 
 Copyright (c) 2017 h2 authors
 
@@ -1222,7 +1219,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  http 1.5.0 (https://github.com/hyperium/http)
+  http 1.6.0 (https://github.com/hyperium/http)
 
 Copyright (c) 2017 http-rs authors
 
@@ -1254,7 +1251,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  signal-hook-registry 1.4.8 (https://github.com/vorner/signal-hook)
+  signal-hook-registry 1.4.9 (https://github.com/vorner/signal-hook)
 
 Copyright (c) 2017 tokio-jsonrpc developers
 
@@ -1286,7 +1283,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  bytes 1.12.1 (https://github.com/tokio-rs/bytes)
+  bytes 1.12.2 (https://github.com/tokio-rs/bytes)
 
 Copyright (c) 2018 Carl Lerche
 
@@ -1318,7 +1315,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  smallvec 1.16.5 (https://github.com/servo/rust-smallvec)
+  smallvec 1.16.7 (https://github.com/smallvec/smallvec)
 
 Copyright (c) 2018 The Servo Project Developers
 
@@ -1415,7 +1412,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  zeroize 1.9.1 (https://github.com/RustCrypto/utils)
+  zeroize 1.9.2 (https://github.com/RustCrypto/utils)
 
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
@@ -1563,11 +1560,11 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  tracing-attributes 0.1.31 (https://github.com/tokio-rs/tracing)
-  tracing-core 0.1.36 (https://github.com/tokio-rs/tracing)
+  tracing-attributes 0.1.32 (https://github.com/tokio-rs/tracing)
+  tracing-core 0.1.37 (https://github.com/tokio-rs/tracing)
   tracing-log 0.2.0 (https://github.com/tokio-rs/tracing)
-  tracing-subscriber 0.3.23 (https://github.com/tokio-rs/tracing)
-  tracing 0.1.44 (https://github.com/tokio-rs/tracing)
+  tracing-subscriber 0.3.24 (https://github.com/tokio-rs/tracing)
+  tracing 0.1.45 (https://github.com/tokio-rs/tracing)
 
 Copyright (c) 2019 Tokio Contributors
 
@@ -1826,7 +1823,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  rustls-pki-types 1.15.1 (https://github.com/rustls/pki-types)
+  rustls-pki-types 1.16.0 (https://github.com/rustls/pki-types)
 
 Copyright (c) 2023 Dirkjan Ochtman <dirkjan@ochtman.nl>
 
@@ -1884,7 +1881,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  hyper-util 0.1.21 (https://github.com/hyperium/hyper-util)
+  hyper-util 0.1.22 (https://github.com/hyperium/hyper-util)
 
 Copyright (c) 2023-2025 Sean McArthur
 
@@ -1990,7 +1987,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  libc 0.2.191 (https://github.com/rust-lang/libc)
+  libc 0.2.192 (https://github.com/rust-lang/libc)
 
 Copyright (c) The Rust Project Developers
 
@@ -2036,7 +2033,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ================================================================================
 MIT License
 Used by:
-  ipnet 2.12.2 (https://github.com/krisprice/ipnet)
+  ipnet 2.12.3 (https://github.com/krisprice/ipnet)
 
 Copyright 2017 Juniper Networks, Inc.
 
@@ -2085,7 +2082,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  axum-server 0.9.0 (https://github.com/programatik29/axum-server)
+  axum-server 0.9.2 (https://github.com/programatik29/axum-server)
 
 Copyright 2021 Axum Server Contributors
 
@@ -2111,7 +2108,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  zerocopy 0.8.63 (https://github.com/google/zerocopy)
+  zerocopy 0.8.66 (https://github.com/google/zerocopy)
 
 Copyright 2023 The Fuchsia Authors
 
@@ -2237,7 +2234,7 @@ Used by:
   asn1-rs-impl 0.2.0 (https://github.com/rusticata/asn1-rs.git)
   async-http-codec 0.8.0
   async-web-client 0.6.4 (https://github.com/FlorianUekermann/async-web-client)
-  chrono 0.4.45 (https://github.com/chronotope/chrono)
+  chrono 0.4.46 (https://github.com/chronotope/chrono)
   rcgen 0.13.2 (https://github.com/rustls/rcgen)
   yasna 0.5.2 (https://github.com/qnighy/yasna.rs)
 
@@ -2265,7 +2262,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 MIT License
 Used by:
   tokio-util 0.7.20 (https://github.com/tokio-rs/tokio)
-  tokio 1.54.1 (https://github.com/tokio-rs/tokio)
+  tokio 1.55.1 (https://github.com/tokio-rs/tokio)
 
 MIT License
 
@@ -2293,12 +2290,12 @@ SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  anyhow 1.0.104 (https://github.com/dtolnay/anyhow)
+  anyhow 1.0.105 (https://github.com/dtolnay/anyhow)
   async-channel 2.5.0 (https://github.com/smol-rs/async-channel)
-  async-io 2.6.0 (https://github.com/smol-rs/async-io)
+  async-io 2.7.0 (https://github.com/smol-rs/async-io)
   async-net 2.0.0 (https://github.com/smol-rs/async-net)
-  async-task 4.7.1 (https://github.com/smol-rs/async-task)
-  async-trait 0.1.92 (https://github.com/dtolnay/async-trait)
+  async-task 4.8.0 (https://github.com/smol-rs/async-task)
+  async-trait 0.1.95 (https://github.com/dtolnay/async-trait)
   atomic-waker 1.1.2 (https://github.com/smol-rs/atomic-waker)
   blocking 1.7.0 (https://github.com/smol-rs/blocking)
   concurrent-queue 2.5.0 (https://github.com/smol-rs/concurrent-queue)
@@ -2306,8 +2303,8 @@ Used by:
   event-listener-strategy 0.5.4 (https://github.com/smol-rs/event-listener-strategy)
   event-listener 5.4.2 (https://github.com/smol-rs/event-listener)
   fastrand 2.5.0 (https://github.com/smol-rs/fastrand)
-  futures-lite 2.6.1 (https://github.com/smol-rs/futures-lite)
-  itoa 1.0.18 (https://github.com/dtolnay/itoa)
+  futures-lite 2.7.0 (https://github.com/smol-rs/futures-lite)
+  itoa 1.0.19 (https://github.com/dtolnay/itoa)
   lazy_static 1.5.1 (https://github.com/rust-lang-nursery/lazy-static.rs)
   linux-raw-sys 0.12.1 (https://github.com/sunfishcode/linux-raw-sys)
   minimal-lexical 0.2.1 (https://github.com/Alexhuszagh/minimal-lexical)
@@ -2315,10 +2312,10 @@ Used by:
   parking 2.2.1 (https://github.com/smol-rs/parking)
   pin-project-lite 0.2.19 (https://github.com/taiki-e/pin-project-lite)
   piper 0.2.5 (https://github.com/smol-rs/piper)
-  polling 3.11.0 (https://github.com/smol-rs/polling)
-  proc-macro2 1.0.107 (https://github.com/dtolnay/proc-macro2)
+  polling 3.12.0 (https://github.com/smol-rs/polling)
+  proc-macro2 1.0.113 (https://github.com/dtolnay/proc-macro2)
   quote 1.0.47 (https://github.com/dtolnay/quote)
-  rustix 1.1.6 (https://github.com/bytecodealliance/rustix)
+  rustix 1.1.7 (https://github.com/bytecodealliance/rustix)
   rustls-acme 0.15.4 (https://github.com/FlorianUekermann/rustls-acme)
   serde 1.0.230 (https://github.com/serde-rs/serde)
   serde_bytes 0.11.19 (https://github.com/serde-rs/bytes)
@@ -2327,9 +2324,9 @@ Used by:
   serde_json 1.0.157 (https://github.com/serde-rs/json)
   serde_path_to_error 0.1.20 (https://github.com/dtolnay/path-to-error)
   syn 2.0.119 (https://github.com/dtolnay/syn)
-  syn 3.0.9 (https://github.com/dtolnay/syn)
-  thiserror-impl 2.0.21 (https://github.com/dtolnay/thiserror)
-  thiserror 2.0.21 (https://github.com/dtolnay/thiserror)
+  syn 3.0.12 (https://github.com/dtolnay/syn)
+  thiserror-impl 2.0.27 (https://github.com/dtolnay/thiserror)
+  thiserror 2.0.27 (https://github.com/dtolnay/thiserror)
   unicode-ident 1.0.27 (https://github.com/dtolnay/unicode-ident)
   zmij 1.0.23 (https://github.com/dtolnay/zmij)
 
@@ -2361,7 +2358,7 @@ DEALINGS IN THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  tracing-core 0.1.36 (https://github.com/tokio-rs/tracing)
+  tracing-core 0.1.37 (https://github.com/tokio-rs/tracing)
 
 The MIT License (MIT)
 
@@ -2445,7 +2442,7 @@ THE SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  memchr 2.8.3 (https://github.com/BurntSushi/memchr)
+  memchr 2.8.4 (https://github.com/BurntSushi/memchr)
 
 The MIT License (MIT)
 
@@ -2502,7 +2499,7 @@ SOFTWARE.
 ================================================================================
 MIT License
 Used by:
-  aws-lc-sys 0.47.0 (https://github.com/aws/aws-lc-rs)
+  aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
 
 The MIT License (MIT)
 

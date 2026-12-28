@@ -134,8 +134,8 @@ Except as this EULA expressly permits, you will not, and will not allow anyone e
 **What a Peer receives.** Everything a Peer receives travels end-to-end encrypted, to that Peer alone:
 
 - while a Peer controls your avatar: the avatar you wear, with its name and parameters, the values of those parameters, and whether VRChat's OSC is reachable;
-- while a session with a Peer you permitted to control you is open, when that Peer's scripts read your game: the world and instance you are in, its type and group, and the display names of everyone in it; and, when they read one of your Extensions, the fields that Extension shares;
-- when you control a Peer: what you run there, the name you gave them, your UTC offset, and, when a script of yours there listens for phrases, which of those phrases your Client recognized, in which language and when. Recognition runs on your device. No audio, and no other speech, ever leaves it;
+- while a session with a Peer you permitted to control you is open, when that Peer's scripts read your game: the world and instance you are in, its type and group, whether it is age gated, and the display names of everyone in it; and, when they read one of your Extensions, the fields that Extension shares;
+- when you control a Peer: what you run there, what your Extensions send to their copies there, the name you gave them, your UTC offset, and, when a script of yours there listens for phrases, which of those phrases your Client recognized, in which language and when. Recognition runs on your device. No audio, and no other speech, ever leaves it;
 - when you send a Peer a profile: that profile, with its scripts.
 
 **Scripts.** A script a Peer runs on your Client can read what the list above names and send any of it to its author, by printing it or by passing it to the author's Extensions. It cannot read or control your other Peers. Accept control only from someone you trust with this.
@@ -150,6 +150,8 @@ Except as this EULA expressly permits, you will not, and will not allow anyone e
 - GitHub, for the Japanese voice dictionary, and MDBG, for the Chinese one, when you enable that language;
 - each Extension repository you add, and the hosts it names for its Extensions' files, when you add it or install from it, and again at launch at most once a day;
 - the hosts an installed Extension is permitted to reach, while it runs.
+
+**Around you.** On your local network, the Client announces itself so that VRChat can find it. When you search for a device for an Extension, the Client asks the devices on your network, or those near you over Bluetooth, to answer. An installed Extension then reaches the devices you picked for it, while it runs.
 
 ## 15. Updates
 

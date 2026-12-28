@@ -1,7 +1,5 @@
 use std::process::Command;
 
-use chrono::Datelike;
-
 fn main() {
     // A set APP_VERSION wins: the Docker build context has no `.git`.
     println!("cargo:rerun-if-env-changed=APP_VERSION");
@@ -23,7 +21,9 @@ fn main() {
         .filter(|s| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit()))
         .unwrap_or_else(|| "0".to_string());
 
-    let year = chrono::Utc::now().year();
+    let year = jiff::Timestamp::now()
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+        .year();
 
     println!("cargo:rustc-env=APP_VERSION={year}.{count}");
     println!("cargo:rerun-if-changed=build.rs");
